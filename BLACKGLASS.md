@@ -18,3 +18,7 @@ is needed. Source: https://github.com/John-Miltonian/worldmonitor/tree/blackglas
 
 Based on upstream commit fd3b19a85108510c81bd18f5b923c577a075593a.
 The upstream AGPL-3.0-only license and attributions are retained.
+
+Blackglass SVG map controls preserve high-resolution scroll distance and ease
+wheel zoom on animation frames. Dragging has no CSS transform delay; starting
+a drag or using another zoom control cancels the wheel easing.

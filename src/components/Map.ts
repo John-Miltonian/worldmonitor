@@ -1,4 +1,6 @@
 import { bindMapControlDisclosure } from './map-control-disclosure';
+import { BLACKGLASS_EDITION } from '@/config/blackglass';
+import { wheelZoomDelta, wheelZoomBlend } from '@/utils/wheel-zoom';
 import { capEarthquakesForMobile, capIranEventsForMobile } from '@/config/map-density-caps';
 import { createTimeoutSignal } from '@/services/timeout-signal';
 import * as d3 from 'd3';
@@ -338,6 +340,8 @@ export class MapComponent {
   // Set in destroy(); guards render() (incl. the deferred first-paint callback and the
   // resize/visibility rAF callbacks) from running on a torn-down instance.
   private destroyed = false;
+  private wheelZoomFrame = 0;
+  private wheelZoomTarget: number | null = null;
   // Mobile loads the lighter 110m country topology (U6); passed in from MapContainer.
   private readonly isMobile: boolean;
   // Low-memory device (src/utils/device-tier.ts): static markers, smaller budget.
@@ -599,6 +603,7 @@ export class MapComponent {
     this.controlDisclosureCleanups.forEach(cleanup => cleanup());
     this.controlDisclosureCleanups = [];
     this.destroyed = true;
+    this.cancelWheelZoom();
     // The popup is appended to document.body, so removing the map container leaves it open.
     this.popup.hide();
     this.listenerAbort.abort();
@@ -1209,6 +1214,12 @@ export class MapComponent {
         if (e.target instanceof Element && e.target.closest('.layer-toggles, .map-legend, .layer-help-popup, .layer-explanation-popup, .map-popup')) return;
         e.preventDefault();
 
+        if (BLACKGLASS_EDITION && !e.ctrlKey && !e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 0.5) {
+          this.animateWheelZoom(wheelZoomDelta(e.deltaY, e.deltaMode, this.getKnownContainerSize().height));
+          return;
+        }
+
+        this.cancelWheelZoom();
         // Check if this is a pinch gesture (ctrlKey is set for trackpad pinch)
         if (e.ctrlKey) {
           // Pinch-to-zoom on trackpad
@@ -1234,6 +1245,7 @@ export class MapComponent {
 
     // Mouse drag for panning
     this.container.addEventListener('mousedown', (e) => {
+      this.cancelWheelZoom();
       if (shouldIgnoreInteractionStart(e.target)) return;
       if (e.button === 0) { // Left click
         isDragging = true;
@@ -1276,6 +1288,7 @@ export class MapComponent {
     // Keep tap starts out of the label-collision pass; arm it only once the
     // gesture actually moves/zooms the viewport.
     this.container.addEventListener('touchstart', (e) => {
+      this.cancelWheelZoom();
       if (shouldIgnoreInteractionStart(e.target)) return;
       cancelAnimationFrame(inertiaRaf);
       const touch1 = e.touches[0];
@@ -5054,6 +5067,35 @@ export class MapComponent {
 
     this.state.pan.x = Math.max(-maxPanX, Math.min(maxPanX, this.state.pan.x));
     this.state.pan.y = Math.max(-maxPanY, Math.min(maxPanY, this.state.pan.y));
+  }
+
+  private cancelWheelZoom(): void {
+    if (this.wheelZoomFrame) cancelAnimationFrame(this.wheelZoomFrame);
+    this.wheelZoomFrame = 0;
+    this.wheelZoomTarget = null;
+  }
+
+  private animateWheelZoom(delta: number): void {
+    this.wheelZoomTarget = Math.max(1, Math.min(10, (this.wheelZoomTarget ?? this.state.zoom) + delta));
+    if (this.wheelZoomFrame) return;
+    let previousTime = performance.now();
+    let expectedZoom = this.state.zoom;
+    const step = (now: number): void => {
+      if (this.destroyed || this.wheelZoomTarget === null || Math.abs(this.state.zoom - expectedZoom) > 0.000001) {
+        this.cancelWheelZoom();
+        return;
+      }
+      const blend = wheelZoomBlend(now - previousTime);
+      previousTime = now;
+      const difference = this.wheelZoomTarget - this.state.zoom;
+      this.state.zoom = Math.abs(difference) < 0.0005
+        ? this.wheelZoomTarget : this.state.zoom + difference * blend;
+      expectedZoom = this.state.zoom;
+      this.applyTransform();
+      if (this.state.zoom === this.wheelZoomTarget) this.cancelWheelZoom();
+      else this.wheelZoomFrame = requestAnimationFrame(step);
+    };
+    this.wheelZoomFrame = requestAnimationFrame(step);
   }
 
   private applyTransform(rebuildOnZoomVisibilityChange = true): void {

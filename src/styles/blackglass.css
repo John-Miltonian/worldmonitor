@@ -27,3 +27,9 @@ html[data-blackglass="true"] :is(
   .upgrade-pro-cta-link, .upgrade-pro-modal,
   .popup-imagery-compare-locked
 ) { display: none !important; }
+
+/* Wheel easing is driven by animation frames; dragging follows the pointer directly. */
+html[data-blackglass="true"] .map-wrapper {
+  transition: none;
+  will-change: transform;
+}
