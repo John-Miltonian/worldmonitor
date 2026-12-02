@@ -248,7 +248,7 @@
     "docs:dates:check": "node scripts/generate-docs-page-dates.mjs --check",
     "freeze:github-stars": "node scripts/freeze-github-stars.mjs",
     "lint:constraint-comments": "node scripts/lint-constraint-comments.mjs",
-    "build:blackglass": "cross-env VITE_BLACKGLASS_EDITION=true VITE_VARIANT=full vite build --outDir dist-blackglass"
+    "build:blackglass": "cross-env VITE_BLACKGLASS_EDITION=true VITE_VARIANT=full vite build --outDir dist"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

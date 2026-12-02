@@ -3,7 +3,7 @@
 A personal, quiet frontend fork of World Monitor for the Blackglass Omarchy plugin.
 
 Build with Node.js 24: `npm ci --ignore-scripts` then `npm run build:blackglass`.
-The output is `dist-blackglass/`. The edition flag is `VITE_BLACKGLASS_EDITION=true`.
+The output is `dist/`. The edition flag is `VITE_BLACKGLASS_EDITION=true`.
 
 This edition does not mount the promotional banner, header sign-in widget,
 GitHub star prompt, or floating paid-analyst launcher. Upgrade and account
