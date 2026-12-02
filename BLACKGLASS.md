@@ -1,0 +1,20 @@
+# Blackglass desktop edition
+
+A personal, quiet frontend fork of World Monitor for the Blackglass Omarchy plugin.
+
+Build with Node.js 24: `npm ci --ignore-scripts` then `npm run build:blackglass`.
+The output is `dist-blackglass/`. The edition flag is `VITE_BLACKGLASS_EDITION=true`.
+
+This edition does not mount the promotional banner, header sign-in widget,
+GitHub star prompt, or floating paid-analyst launcher. Upgrade and account
+marketing links are hidden, including on mobile. The map, news, search,
+settings, source attribution, license, and API access checks remain intact.
+It does not unlock paid features or supply credentials for restricted feeds.
+
+The Omarchy renderer serves this locally built frontend in its isolated
+headless browser while retaining the normal hosted World Monitor origin and
+public data requests. No local World Monitor backend or exposed HTTP server
+is needed. Source: https://github.com/John-Miltonian/worldmonitor/tree/blackglass
+
+Based on upstream commit fd3b19a85108510c81bd18f5b923c577a075593a.
+The upstream AGPL-3.0-only license and attributions are retained.

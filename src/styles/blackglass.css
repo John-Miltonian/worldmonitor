@@ -1,0 +1,14 @@
+/* Quiet personal edition. These selectors remove offers, not access controls. */
+html[data-blackglass="true"] :is(
+  #proBannerSlot, #authWidgetMount, .auth-header-widget,
+  .auth-signin-btn, .auth-signup-link, .auth-free-reason,
+  .pro-banner, .upgrade-pro-section, .upgrade-pro-cta,
+  .upgrade-to-pro-business-btn, .analyst-hud-dock,
+  .us-signin-row, .us-notif-signin,
+  a[href="/pro"], a[href^="/pro?"],
+  a[href*="worldmonitor.app/pro"], a[href*="worldmonitor.app/pricing"]
+) { display: none !important; }
+
+html[data-blackglass="true"] .header-right {
+  --header-auth-slot-width: 0px;
+}

@@ -1,3 +1,4 @@
+import { BLACKGLASS_EDITION } from '@/config/blackglass';
 import { trackGateHit, trackProBannerClick } from '@/services/analytics';
 import {
   onEntitlementChange,
@@ -329,6 +330,7 @@ function resolveEffectiveBannerPremium(): EffectiveBannerPremium {
 }
 
 export function showProBanner(container: HTMLElement): void {
+  if (BLACKGLASS_EDITION) { setReservation(false); return; }
   // Cache container even on early-return paths so the entitlement-change
   // listener can re-mount on a downgrade. App.ts calls this once at init
   // regardless of premium state, so caching here covers both "initially
@@ -488,6 +490,7 @@ export function showProBanner(container: HTMLElement): void {
 //     → re-mount via showProBanner. Same gate set as the initial mount path,
 //       so we can never surface a banner the user has already ✕'d this week.
 function syncProBanner(): void {
+  if (BLACKGLASS_EDITION) { setReservation(false); return; }
   const {
     premium,
     accountBacked,

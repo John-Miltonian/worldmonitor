@@ -1,3 +1,4 @@
+import { BLACKGLASS_EDITION } from '@/config/blackglass';
 import {
   decideStarPrompt,
   localDayKey,
@@ -37,6 +38,7 @@ function inIframe(): boolean {
 }
 
 export function bootGitHubStarPrompt(now: Date = new Date()): { decision: StarPromptDecision; destroy: () => void } {
+  if (BLACKGLASS_EDITION) return { decision: 'dismissed', destroy: () => {} };
   const storage = starPromptStorage();
   const embedded = inIframe();
   const decision = decideStarPrompt({

@@ -170,3 +170,6 @@ src-tauri/notices/*
 !src-tauri/notices/.gitkeep
 
 !vendor/vercel-og/dist/
+
+# Personal desktop frontend output
+dist-blackglass/
