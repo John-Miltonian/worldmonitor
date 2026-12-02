@@ -1,5 +1,6 @@
 import type { PanelConfig, MapLayers, DataSourceId } from '@/types';
 import { SITE_VARIANT } from './variant';
+import { BLACKGLASS_EDITION } from './blackglass';
 // boundary-ignore: isDesktopRuntime is a pure env probe with no service dependencies
 import { isDesktopRuntime } from '@/services/runtime';
 // boundary-ignore: getSecretState is a pure env/keychain probe with no service dependencies
@@ -1308,6 +1309,7 @@ export function isFreePanelCapCounted(
   config?: Pick<PanelConfig, 'premium'>,
   variant: string = SITE_VARIANT,
 ): boolean {
+  if (BLACKGLASS_EDITION) return false;
   if (key === 'map' || key === 'investigation-war-room' || key.startsWith('cw-')) return false;
   const effectiveConfig = Object.prototype.hasOwnProperty.call(ALL_PANELS, key)
     ? getEffectivePanelConfig(key, variant)
@@ -1345,6 +1347,8 @@ export function restoreFreeMapPanelAccess(
  * Mirrors the entitlement checks in panel-layout.ts (single source of truth).
  */
 export function isPanelEntitled(key: string, config: PanelConfig, isPro = false): boolean {
+  // A public-data-only edition does not advertise panels requiring paid services.
+  if (BLACKGLASS_EDITION && (config.premium === 'locked' || key.startsWith('cw-'))) return false;
   if (!config.premium) return true;
   // Dodo entitlements unlock all premium panels
   if (isEntitled()) return true;

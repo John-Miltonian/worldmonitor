@@ -1,4 +1,5 @@
 import type { MapLayers } from '@/types';
+import { BLACKGLASS_EDITION } from './blackglass';
 // boundary-ignore: isDesktopRuntime is a pure env probe with no service dependencies
 import { isDesktopRuntime } from '@/services/runtime';
 
@@ -227,6 +228,7 @@ const IRAN_ATTACKS_ENABLED = typeof window !== 'undefined' && import.meta.env.VI
 
 /** True when a layer is feature-sunset and must not appear in any picker. */
 export function isSunsetLayer(key: keyof MapLayers): boolean {
+  if (BLACKGLASS_EDITION && LAYER_REGISTRY[key]?.premium === 'locked') return true;
   return !IRAN_ATTACKS_ENABLED && key === 'iranAttacks';
 }
 

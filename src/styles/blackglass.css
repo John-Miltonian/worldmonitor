@@ -12,3 +12,18 @@ html[data-blackglass="true"] :is(
 html[data-blackglass="true"] .header-right {
   --header-auth-slot-width: 0px;
 }
+
+/* Retain public content and remove paid-service teasers, including late mounts. */
+html[data-blackglass="true"] :is(
+  .panel:has(.panel-locked-state),
+  .panel-settings-item:has([data-pro-locked="1"]),
+  .layer-toggle-row:has(.layer-toggle-locked),
+  .layer-toggle-locked,
+  .cdp-card:has(.cdp-pro-locked),
+  .cdp-card:has([data-brief-state="locked"]),
+  .cdp-pro-locked, .panel-locked-cta,
+  .panel-pro-badge, .panel-toggle-pro-badge, .layer-pro-badge, .widget-pro-badge,
+  .pro-panel-block, .mcp-panel-block,
+  .upgrade-pro-cta-link, .upgrade-pro-modal,
+  .popup-imagery-compare-locked
+) { display: none !important; }

@@ -1110,6 +1110,7 @@ export default defineConfig(({ mode, command }) => {
   // Installed before any dev handler loads, so every server-side fetch is guarded.
   if (isOfflineE2E) installE2eOutboundFetchGuard();
   const isDesktopBuild = process.env.VITE_DESKTOP_RUNTIME === '1';
+  const isBlackglassBuild = process.env.VITE_BLACKGLASS_EDITION === 'true';
   const activeVariant = process.env.VITE_VARIANT || 'full';
   const activeMeta = VARIANT_META[activeVariant] || VARIANT_META.full;
   // Production deploys never publish maps; see shared/source-map-policy.ts.
@@ -1224,10 +1225,13 @@ export default defineConfig(({ mode, command }) => {
       sebufApiPlugin(),
       // Must stay after every plugin that serves /api/* in dev.
       devApiSourceGuardPlugin(),
-      brotliPrecompressPlugin(),
+      // The native renderer reads raw assets directly; .br files are unused.
+      !isBlackglassBuild && brotliPrecompressPlugin(),
       ...(emitPublicSourceMaps ? [] : [stripPrivateSourceMapsPlugin()]),
       ...(isAnalyticsBuildEnabled(process.env) ? [] : [stripStaticUmamiTagsPlugin()]),
       VitePWA({
+        // The isolated renderer blocks workers to keep the installed fork authoritative.
+        disable: isBlackglassBuild,
         registerType: 'autoUpdate',
         injectRegister: false,
 

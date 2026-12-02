@@ -3663,6 +3663,10 @@ export class PanelLayoutManager implements AppModule {
   }
 
   private shouldCreatePanel(key: string): boolean {
+    if (BLACKGLASS_EDITION && (
+      WEB_PREMIUM_PANELS.has(key)
+      || !isPanelEntitled(key, getEffectivePanelConfig(key, SITE_VARIANT))
+    )) return false;
     return hasPanelSettingEntry(this.ctx.panelSettings, key);
   }
 
@@ -5516,6 +5520,7 @@ export class PanelLayoutManager implements AppModule {
     lockedFeatures?: string[],
   ): boolean {
     if (!this.shouldCreatePanel(key)) return false;
+    if (BLACKGLASS_EDITION && lockedFeatures) return false;
     if (this.ctx.panels[key] || this.lazyPanelRegistrations.has(key)) return false;
     if (lockedFeatures) this.staticallyLockedPanels.add(key);
     this.lazyPanelRegistrations.set(key, {

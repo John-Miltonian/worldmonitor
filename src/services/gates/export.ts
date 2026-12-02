@@ -15,6 +15,7 @@
  */
 
 import type { AuthSession } from '../auth-state';
+import { BLACKGLASS_EDITION } from '@/config/blackglass';
 import { getSubscription } from '../billing';
 import { deriveBillingUxState } from '../billing-state';
 import { getEntitlementState } from '../entitlements';
@@ -76,11 +77,15 @@ function readExportGateInputs(authState: AuthSession): ExportGateInputs {
 
 /** Current data-export verdict for the given auth session. */
 export function evaluateExportGate(authState: AuthSession): ExportGateVerdict {
+  // Exports serialize data already available in this browser, not premium APIs.
+  if (BLACKGLASS_EDITION) return { locked: false, pendingActivation: false };
   return resolveExportGate(readExportGateInputs(authState));
 }
 
 /** Formats the unlocked export menu may expose for this live session. */
 export function evaluateAvailableExportFormats(authState: AuthSession): DataExportFormat[] {
+  // The native popup supports file downloads, not the browser print dialog.
+  if (BLACKGLASS_EDITION) return ['csv', 'json'];
   return resolveAvailableExportFormats(readExportGateInputs(authState));
 }
 
@@ -89,5 +94,7 @@ export function evaluateAvailableExportFormats(authState: AuthSession): DataExpo
  * never asks a caller to remove tabs that already exist (KTD8).
  */
 export function evaluateTabCap(authState: AuthSession, currentTabCount: number): TabCapVerdict {
+  // Tabs are local dashboard layouts; this grants no hosted account features.
+  if (BLACKGLASS_EDITION) return { allowed: true, cap: null, pendingActivation: false };
   return resolveTabCap(readExportGateInputs(authState), currentTabCount);
 }

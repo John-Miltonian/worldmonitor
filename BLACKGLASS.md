@@ -9,7 +9,7 @@ This edition does not mount the promotional banner, header sign-in widget,
 GitHub star prompt, or floating paid-analyst launcher. Upgrade and account
 marketing links are hidden, including on mobile. The map, news, search,
 settings, source attribution, license, and API access checks remain intact.
-It does not unlock paid features or supply credentials for restricted feeds.
+Local dashboard tabs, public-panel selection and CSV/JSON exports are available without a subscription. Paid-service panels, layers and settings are removed rather than unlocked. See [BLACKGLASS-FEATURES.md](BLACKGLASS-FEATURES.md) for the feature audit and data dependencies.
 
 The Omarchy renderer serves this locally built frontend in its isolated
 headless browser while retaining the normal hosted World Monitor origin and

@@ -2,6 +2,7 @@ import { CANONICAL_FEEDS, INTEL_SOURCES, SOURCE_REGION_MAP } from '@/config/feed
 import { WEB_APP_ORIGIN } from '@/config/web-origin';
 import { openExternalUrl } from '@/services/external-navigation';
 import { THEATER_PRESETS, getTheaterPreset, getTheaterPresetEnableList, resolveTheaterPresetSources, type TheaterPreset } from '@/config/theater-presets';
+import { BLACKGLASS_EDITION } from '@/config/blackglass';
 import {
   PANEL_CATEGORY_MAP,
   ALL_PANELS,
@@ -1217,6 +1218,7 @@ export class UnifiedSettings {
 
   private renderNavGroup(group: NavGroup): string {
     const rows = group.rows.map((row) => {
+      if (BLACKGLASS_EDITION && (row.kind === 'sign-in' || row.badge || row.id === 'account')) return '';
       if (row.kind === 'sign-in') {
         return `
           <button type="button" class="us-account-card us-signin-row" data-settings-signin>
@@ -1253,7 +1255,7 @@ export class UnifiedSettings {
           </button>
         </li>`;
     }).join('');
-    if (group.labelKey === null) return rows;
+    if (rows.trim() === '' || group.labelKey === null) return rows;
     const headingId = `us-group-${group.id}`;
     return `
       <section class="us-group" aria-labelledby="${headingId}">
@@ -2137,6 +2139,11 @@ export class UnifiedSettings {
   /** Every panel the Panels page can list, before the category and filter narrow it. */
   private listedPanelEntries(): Array<[string, PanelConfig]> {
     return Object.entries(this.draftPanelSettings)
+      .filter(([key, panel]) => {
+        if (!BLACKGLASS_EDITION) return true;
+        const resolvedPanel = ALL_PANELS[key] ? getEffectivePanelConfig(key, SITE_VARIANT) : panel;
+        return isPanelEntitled(key, resolvedPanel);
+      })
       .filter(([key]) => (key !== 'runtime-config' || this.config.isDesktopApp) && !key.startsWith('cw-'));
   }
 

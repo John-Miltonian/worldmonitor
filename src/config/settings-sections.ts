@@ -1,3 +1,5 @@
+import { BLACKGLASS_EDITION } from './blackglass';
+
 /**
  * The settings sections registry and its navigation reducer.
  *
@@ -162,6 +164,7 @@ export function sectionLabelKey(id: SettingsSectionId): string {
 }
 
 export function isAvailable(id: SettingsSectionId, f: SettingsFacts): boolean {
+  if (BLACKGLASS_EDITION && ['account', 'api-keys', 'embeds', 'mcp-clients', 'sync'].includes(id)) return false;
   const def = SECTIONS.get(id);
   return def !== undefined && (def.available?.(f) ?? true);
 }
