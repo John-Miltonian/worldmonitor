@@ -94,6 +94,7 @@ const SERVER_OR_PROVIDER_SECRET_ENV_NAMES = [
 // instead of quietly joining the bundle.
 const CLIENT_ENV_ALLOWLIST = new Set([
   'VITE_ANALYTICS_ENABLED',
+  'VITE_BLACKGLASS_EDITION', // Public presentation-only boolean; no credentials.
   'VITE_CLERK_PUBLISHABLE_KEY',
   'VITE_CLOUD_PREFS_ENABLED',
   'VITE_CONVEX_URL',
